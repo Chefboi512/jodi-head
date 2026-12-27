@@ -158,6 +158,11 @@ legend{font-weight:700;padding:0 0 10px}
 .foot nav a{display:flex;align-items:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){.band img{animation:none;transform:translateX(-24%)}
 .drop.go .straps a,.straps a:hover img{animation:none}}@media(prefers-reduced-motion:reduce) and (min-width:821px){.band img{transform:none}}
+.art{display:block;height:auto;margin:0 auto}
+.hero-art{width:min(76vw,340px)}
+.drop-art{width:min(82vw,370px)}
+@media(min-width:821px){.hero-art{width:clamp(400px,36vw,540px);margin:0}
+.drop-art{width:clamp(440px,40vw,600px)}}
 .drop.wait .straps a{transform:translateY(-108%)}
 .card img,.gal img{height:auto}
 @media(max-width:820px){.foot nav a{justify-content:center}}
