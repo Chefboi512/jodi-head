@@ -63,8 +63,7 @@ to{transform:translateX(0)}}
 20%{transform:rotate(3.4deg)}
 45%{transform:rotate(-2.6deg)}
 70%{transform:rotate(1.4deg)}
-88%{transform:rotate(-.6deg)}}
-.straps a:hover img,.straps a:active img{animation:sway 1.5s ease-in-out}
+88%{transform:rotate(-.6deg)}}@media(hover:hover){.straps a:not(.picked):hover img{animation:sway 1.5s ease-in-out}}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cats a{display:block;position:relative;border:0;padding:0;background:#111;overflow:hidden;text-align:left;aspect-ratio:4/5}
 .cats img{width:100%;height:100%;object-fit:cover;display:block}
@@ -157,7 +156,11 @@ legend{font-weight:700;padding:0 0 10px}
 .foot nav{width:100%}
 .foot nav a{display:flex;align-items:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){.band img{animation:none;transform:translateX(-24%)}
-.drop.go .straps a,.straps a:hover img{animation:none}}@media(prefers-reduced-motion:reduce) and (min-width:821px){.band img{transform:none}}
+.drop.go .straps a,.straps a:not(.picked):hover img{animation:none}}@media(prefers-reduced-motion:reduce) and (min-width:821px){.band img{transform:none}}
+.straps a{transform-origin:50% 0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.straps a img{transition:transform .28s cubic-bezier(.3,1.8,.5,1)}
+.straps a.press img{transform:scaleY(1.025);transition-duration:.09s}
+.straps a.picked{position:relative;z-index:2}
 .art{display:block;height:auto;margin:0 auto}
 .hero-art{width:min(76vw,340px)}
 .drop-art{width:min(82vw,370px)}

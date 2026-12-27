@@ -33,6 +33,38 @@
     eye.observe(drop);
   }
 
+  // Tapping a strap: it tugs down and snaps back, the others pull up out of the way,
+  // and the one you picked comes toward you as its page opens.
+  const hung = drop ? [...drop.querySelectorAll('.straps a')] : [];
+  if (hung.length && hung[0].animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let busy = false;
+    const reset = () => { busy = false; hung.forEach((x) => { x.getAnimations().forEach((m) => { if (!m.animationName) m.cancel(); }); x.classList.remove('press', 'picked'); }); };
+    const release = () => hung.forEach((x) => x.classList.remove('press'));
+    hung.forEach((el, n) => {
+      el.addEventListener('pointerdown', () => { if (!busy) el.classList.add('press'); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.addEventListener(t, release));
+      el.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (busy) return;
+        busy = true; release(); el.classList.add('picked');
+        const box = el.getBoundingClientRect(), toMiddle = innerWidth / 2 - (box.left + box.width / 2);
+        hung.forEach((x, i) => {
+          if (x !== el) x.animate([{ transform: 'none' }, { transform: 'scaleY(1.03)', offset: 0.25, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: 'translateY(-112%)' }], { duration: 430, delay: 130 + 35 * Math.abs(i - n), easing: 'ease-out', fill: 'both' });
+        });
+        const pull = el.animate([
+          { transform: 'none', easing: 'cubic-bezier(.2,.8,.3,1)' },
+          { transform: 'scaleY(1.075)', offset: 0.2, easing: 'cubic-bezier(.4,0,.2,1)' },
+          { transform: 'translateY(-12px)', offset: 0.4, easing: 'ease-in-out' },
+          { transform: 'translateY(0)', offset: 0.52, easing: 'cubic-bezier(.6,0,.3,1)' },
+          { transform: `translate(${toMiddle}px, 0) scale(2.1)` },
+        ], { duration: 800, fill: 'both' });
+        pull.finished.then(() => { location.href = el.href; }, () => {});
+      });
+    });
+    addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
+  }
+
   // Shop
   const grid = $('[data-grid]');
   if (grid) {
