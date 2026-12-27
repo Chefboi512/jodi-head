@@ -177,9 +177,9 @@ to{opacity:0;filter:blur(12px);transform:scale(1.05);visibility:hidden}}
 .straps a.press img{transform:scaleY(1.025);transition-duration:.09s}
 .straps a.picked{position:relative;z-index:2}
 .art{display:block;height:auto;margin:0 auto}
-.hero-art{width:min(76vw,340px)}
+.hero-art{width:min(68vw,304px)}
 .drop-art{width:min(82vw,370px)}
-@media(min-width:821px){.hero-art{width:clamp(400px,36vw,540px);margin:0}
+@media(min-width:821px){.hero-art{width:clamp(360px,32vw,484px);margin:0}
 .drop-art{width:clamp(440px,40vw,600px)}}
 .drop.wait .straps a{transform:translateY(-108%)}
 .card img,.gal img{height:auto}
