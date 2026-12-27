@@ -179,7 +179,10 @@ to{opacity:0;filter:blur(12px);transform:scale(1.05);visibility:hidden}}
 .art{display:block;height:auto;margin:0 auto}
 .hero-art{width:min(68vw,304px)}
 .drop-art{width:min(82vw,370px)}
-@media(min-width:821px){.hero-art{width:clamp(360px,32vw,484px);margin:0}
+@media(min-width:821px){.hero-art{width:clamp(360px,32vw,484px)}
+.say{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding-top:20px}
+.say p{max-width:none;font-size:21px}
+.acts{margin-top:6px}
 .drop-art{width:clamp(440px,40vw,600px)}}
 .drop.wait .straps a{transform:translateY(-108%)}
 .card img,.gal img{height:auto}
