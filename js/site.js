@@ -33,33 +33,68 @@
     eye.observe(drop);
   }
 
-  // Tapping a strap: it tugs down and snaps back, the others pull up out of the way,
-  // and the one you picked comes toward you as its page opens.
+  // Tapping a strap: it tugs down and snaps back, the others pull up out of the way, and the one
+  // you picked comes toward you while the page behind it blurs and washes to white.
+  // The strap page starts from that same picture and melts into its photos (see "arrive" below).
   const hung = drop ? [...drop.querySelectorAll('.straps a')] : [];
   if (hung.length && hung[0].animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let busy = false;
-    const reset = () => { busy = false; hung.forEach((x) => { x.getAnimations().forEach((m) => { if (!m.animationName) m.cancel(); }); x.classList.remove('press', 'picked'); }); };
+    const bigOf = (el) => el.firstElementChild.src.replace('/real-', '/big-');
+    let busy = false, layer = null;
+    const reset = () => {
+      busy = false;
+      if (layer) { layer.remove(); layer = null; }
+      hung.forEach((x) => { x.getAnimations().forEach((m) => { if (!m.animationName) m.cancel(); }); x.classList.remove('press', 'picked'); x.style.visibility = ''; });
+    };
     const release = () => hung.forEach((x) => x.classList.remove('press'));
+    const warmed = new Set();
+    const warm = (src) => { if (!warmed.has(src)) { warmed.add(src); new Image().src = src; } };
+    // Fetch the sharper pictures once the section has been reached
+    new IntersectionObserver((seen, eye) => {
+      if (seen.some((x) => x.isIntersecting)) { eye.disconnect(); setTimeout(() => hung.forEach((x) => { if (x.offsetWidth) warm(bigOf(x)); }), 1200); }
+    }).observe(drop);
+
+    const comeForward = (el) => {
+      const box = el.getBoundingClientRect(), scale = Math.min(2.1, (innerWidth * 0.36) / box.width, 260 / box.width);
+      const wide = box.width * scale, tall = box.height * scale, left = (innerWidth - wide) / 2, top = -14;
+      layer = make('div', { className: 'zoom' });
+      const veil = make('div', { className: 'veil' }), white = make('div', { className: 'white-out' });
+      const strap = make('img', { src: bigOf(el), alt: '' });
+      const small = make('img', { src: el.firstElementChild.src, alt: '' });
+      const hold = make('div', { className: 'hold' }, small, strap);
+      Object.assign(hold.style, { left: left + 'px', top: top + 'px', width: wide + 'px', height: tall + 'px' });
+      layer.append(veil, white, hold);
+      document.body.append(layer);
+      el.style.visibility = 'hidden';
+      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out', fill: 'both' });
+      white.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, delay: 240, easing: 'ease-in-out', fill: 'both' });
+      return hold.animate([{ transform: `translate(${box.left - left}px, ${box.top - top}px) scale(${1 / scale})` }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both' }).finished.then(() => {
+        try { sessionStorage.setItem('arrive', JSON.stringify({ src: strap.complete && strap.naturalWidth ? strap.src : small.src, left, top, wide, tall, at: Date.now() })); } catch (e) { /* no blend, the page just opens */ }
+      });
+    };
+
     hung.forEach((el, n) => {
-      el.addEventListener('pointerdown', () => { if (!busy) el.classList.add('press'); });
+      el.addEventListener('pointerdown', () => {
+        if (busy) return;
+        el.classList.add('press');
+        warm(bigOf(el));
+        const s = STRAPS.find((x) => el.href.endsWith('=' + x.id));
+        if (s) warm('img/' + s.photos[0]);
+      });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.addEventListener(t, release));
       el.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         if (busy) return;
         busy = true; release(); el.classList.add('picked');
-        const box = el.getBoundingClientRect(), toMiddle = innerWidth / 2 - (box.left + box.width / 2);
         hung.forEach((x, i) => {
           if (x !== el) x.animate([{ transform: 'none' }, { transform: 'scaleY(1.03)', offset: 0.25, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: 'translateY(-112%)' }], { duration: 430, delay: 130 + 35 * Math.abs(i - n), easing: 'ease-out', fill: 'both' });
         });
-        const pull = el.animate([
+        el.animate([
           { transform: 'none', easing: 'cubic-bezier(.2,.8,.3,1)' },
-          { transform: 'scaleY(1.075)', offset: 0.2, easing: 'cubic-bezier(.4,0,.2,1)' },
-          { transform: 'translateY(-12px)', offset: 0.4, easing: 'ease-in-out' },
-          { transform: 'translateY(0)', offset: 0.52, easing: 'cubic-bezier(.6,0,.3,1)' },
-          { transform: `translate(${toMiddle}px, 0) scale(2.1)` },
-        ], { duration: 800, fill: 'both' });
-        pull.finished.then(() => { location.href = el.href; }, () => {});
+          { transform: 'scaleY(1.075)', offset: 0.4, easing: 'cubic-bezier(.4,0,.2,1)' },
+          { transform: 'translateY(-12px)', offset: 0.78, easing: 'ease-in-out' },
+          { transform: 'none' },
+        ], { duration: 400 }).finished.then(() => comeForward(el)).then(() => { location.href = el.href; }, () => {});
       });
     });
     addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
@@ -112,6 +147,13 @@
     $('[data-own]').hidden = s.kind === 'icon';
     $('[data-levys]').hidden = s.kind !== 'icon';
     $('[data-add]').addEventListener('click', () => { bag.push(s.id); saveBag(); location.href = 'bag.html'; });
+    // Coming from the home page zoom: once the photo is ready, let the strap melt into it
+    const root = document.documentElement;
+    if (root.classList.contains('arrive')) {
+      const first = $('[data-photos] img'); first.loading = 'eager';
+      const go = () => { root.classList.add('ready'); setTimeout(() => root.classList.remove('arrive', 'ready'), 900); };
+      Promise.race([first.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]).then(() => requestAnimationFrame(() => requestAnimationFrame(go)));
+    }
     if (/\/shop(\.html)?(\?|$)/.test(document.referrer) && document.referrer.startsWith(location.origin)) {
       $('[data-back]').addEventListener('click', (e) => { e.preventDefault(); history.back(); });
     }

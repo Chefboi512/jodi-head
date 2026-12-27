@@ -14,6 +14,18 @@
 <link rel="stylesheet" href="css/site.css">
 <script src="js/straps.js" defer></script>
 <script src="js/site.js" defer></script>
+<script>
+// Picks up the zoomed strap from the home page before anything is drawn
+try {
+  const a = JSON.parse(sessionStorage.getItem('arrive')); sessionStorage.removeItem('arrive');
+  if (a && Date.now() - a.at < 6000) {
+    const r = document.documentElement;
+    r.classList.add('arrive');
+    r.style.setProperty('--strap', `url("${a.src}")`);
+    for (const k of ['left', 'top', 'wide', 'tall']) r.style.setProperty('--' + k, a[k] + 'px');
+  }
+} catch (e) { /* the page just opens normally */ }
+</script>
 </head>
 <body class="rm">
 <header class="in bar"><a href="index.html" aria-label="Jodi Head, home"><img class="logo" src="img/logo-top.webp" alt="" width="354" height="200"></a><nav class="wideNav" aria-label="Main"><a href="shop.html">Guitar straps</a><a href="artists.html">Artists</a><a href="custom.html">Custom</a><a href="rj.html">RJ and the cats</a><a href="press.html">Press</a><a href="contact.html">Contact</a></nav><div class="r"><a href="bag.html" data-bag>Bag</a><button class="m" type="button" aria-expanded="false" aria-controls="menu" data-menu>Menu</button></div></header>
