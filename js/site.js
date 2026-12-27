@@ -21,10 +21,15 @@
   const saveBag = () => { try { localStorage.setItem('bag', JSON.stringify(bag)); } catch (e) { /* private browsing */ } showCount(); };
   showCount();
 
-  // Straps falling on the home page
+  // Straps falling on the home page. They wait above the red section until it's well in view.
   const drop = $('.drop');
-  if (drop && 'IntersectionObserver' in window) {
-    const eye = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) { drop.classList.add('go'); eye.disconnect(); } }, { threshold: 0.02 });
+  if (drop && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    drop.classList.add('wait');
+    const eye = new IntersectionObserver((seen) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      eye.disconnect();
+      drop.classList.replace('wait', 'go');
+    }, { rootMargin: '0px 0px -30% 0px' });
     eye.observe(drop);
   }
 
